@@ -1,0 +1,41 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * One file in src/content/work/ = one piece of work.
+ * The layout is generated from these files; adding work never means editing layout code.
+ */
+const video = z.object({
+  /** Short label shown on multi-video items, e.g. "9:16 cut" or a spot name. */
+  label: z.string().optional(),
+  /** Where the video is hosted. Leave id empty until it is uploaded. */
+  provider: z.enum(['vimeo', 'youtube', 'stream']),
+  id: z.string().default(''),
+  aspect: z.enum(['16:9', '9:16', '1:1', '4:5']).default('16:9'),
+});
+
+const work = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/work' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      client: z.string(),
+      /** Who you made it for/through, e.g. "Mascamedia for Colossal Media". */
+      agency: z.string().optional(),
+      year: z.string(),
+      roles: z.array(z.string()),
+      /** selected = large tile + its own page · more = small tile · credit = line in the credits list */
+      tier: z.enum(['selected', 'more', 'credit']),
+      /** Sort order within its tier (lower first). */
+      order: z.number().default(100),
+      /** First video is the main one. */
+      videos: z.array(video).default([]),
+      /** Optional poster still; without it the host's thumbnail (or a placeholder) is used. */
+      poster: image().optional(),
+      summary: z.string().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { work };

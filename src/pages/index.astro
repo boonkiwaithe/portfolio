@@ -1,0 +1,151 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import WorkTile from '../components/WorkTile.astro';
+import CreditsList from '../components/CreditsList.astro';
+import VideoFacade from '../components/VideoFacade.astro';
+import { site } from '../site.config';
+
+const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const selected = all.filter((e) => e.data.tier === 'selected');
+const more = all.filter((e) => e.data.tier === 'more');
+const credits = all.filter((e) => e.data.tier === 'credit');
+---
+<Base>
+  <section class="wrap hero">
+    <p class="eyebrow">{site.role} · {site.location}</p>
+    <h1>{site.headline}</h1>
+    <p class="intro">{site.intro}</p>
+  </section>
+
+  <section class="wrap reel" aria-label="Showreel">
+    {site.heroLoop ? (
+      <div class="loop">
+        <video src={site.heroLoop} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      </div>
+    ) : null}
+    <VideoFacade video={site.showreel} title="Showreel" eager sizes="(min-width: 1280px) 1216px, 100vw" />
+  </section>
+
+  <section id="work" class="wrap block">
+    <h2>Selected work</h2>
+    <div class="grid large">
+      {selected.map((e) => <WorkTile entry={e} size="large" />)}
+    </div>
+  </section>
+
+  <section id="more" class="section">
+    <div class="wrap">
+      <h2>More work</h2>
+      <div class="grid small">
+        {more.map((e) => <WorkTile entry={e} size="small" />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="credits" class="section">
+    <div class="wrap">
+      <h2>Production</h2>
+      <p class="lede">Production assistant on commercial shoots in Buenos Aires.</p>
+      <CreditsList entries={credits} />
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="wrap about">
+      <div class="portrait" aria-hidden="true">Portrait</div>
+      <div>
+        <h2>About</h2>
+        {site.about.map((p) => <p>{p}</p>)}
+        {site.cv && <a class="button" href={site.cv}>Download CV (PDF)</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 48px 24px;
+  }
+  h1 {
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 6vw, 5.25rem);
+    line-height: 1.02;
+    max-width: 1000px;
+  }
+  .intro {
+    margin: 24px 0 0;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 640px;
+  }
+  .reel {
+    padding-block: 32px 96px;
+    position: relative;
+  }
+  .loop video {
+    width: 100%;
+    display: block;
+  }
+  .block {
+    padding-bottom: 96px;
+  }
+  .block h2 {
+    font-weight: 500;
+    font-size: 2rem;
+    margin-bottom: 32px;
+  }
+  .grid {
+    display: grid;
+    gap: 48px 32px;
+  }
+  .grid.large {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  }
+  .grid.small {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 32px 24px;
+  }
+  .lede {
+    margin: -16px 0 24px;
+    font-size: 1.0625rem;
+    color: var(--muted);
+  }
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 64px;
+    align-items: flex-start;
+  }
+  .about > div:last-child {
+    flex: 1 1 480px;
+    min-width: 0;
+  }
+  .about h2 {
+    margin-bottom: 20px;
+  }
+  .about p {
+    margin: 0 0 16px;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--soft);
+  }
+  .portrait {
+    flex: 0 1 320px;
+    aspect-ratio: 4 / 5;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    color: var(--faint);
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 22px;
+    border: 1px solid var(--text);
+  }
+</style>

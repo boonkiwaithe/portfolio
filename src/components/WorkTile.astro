@@ -1,0 +1,74 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import VideoFacade from './VideoFacade.astro';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+  size: 'large' | 'small';
+}
+const { entry, size } = Astro.props;
+const d = entry.data;
+const main = d.videos[0];
+const href = d.tier === 'selected' ? `/work/${entry.id}/` : null;
+const meta = [d.agency ?? d.client, d.year].filter(Boolean).join(' · ');
+---
+<article class={`tile ${size}`}>
+  {main && (
+    <div class="stage">
+    <VideoFacade
+      video={main}
+      title={d.title}
+      poster={d.poster}
+      sizes={size === 'large' ? '(min-width: 1280px) 600px, 100vw' : '(min-width: 1280px) 300px, 50vw'}
+    />
+    </div>
+  )}
+  {size === 'large' && <p class="eyebrow meta">{meta}</p>}
+  <h3>{href ? <a href={href}>{d.title}</a> : d.title}</h3>
+  {size === 'large' && d.summary && <p class="summary">{d.summary}</p>}
+  {href && d.videos.length > 1 && <a class="more" href={href}>{d.videos.length} videos →</a>}
+</article>
+
+<style>
+  .tile {
+    min-width: 0;
+  }
+  /* Every tile keeps one frame shape; vertical videos sit centred inside it. */
+  .stage {
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+  }
+  .stage > :global(.facade) {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+  }
+  .meta {
+    margin: 16px 0 6px;
+  }
+  .large h3 {
+    font-weight: 500;
+    font-size: 1.5rem;
+  }
+  .small h3 {
+    margin-top: 12px;
+    font-family: var(--body);
+    font-weight: 400;
+    font-size: 1rem;
+  }
+  .summary {
+    margin: 6px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.875rem;
+    color: var(--accent);
+  }
+</style>
