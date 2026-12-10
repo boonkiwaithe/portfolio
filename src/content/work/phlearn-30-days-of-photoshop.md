@@ -4,8 +4,9 @@ client: PHLEARN
 year: "2025"
 roles: [Edit]
 tier: selected
-order: 5
+category: education
+order: 1
 videos:
   - { provider: youtube, id: "", aspect: "16:9" }
-summary: Long-form YouTube series, intros and outros.
+summary: Long-form YouTube series.
 ---

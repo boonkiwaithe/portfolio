@@ -27,6 +27,8 @@ const work = defineCollection({
       roles: z.array(z.string()),
       /** selected = large tile + its own page · more = small tile · credit = line in the credits list */
       tier: z.enum(['selected', 'more', 'credit']),
+      /** Editing work is grouped by category on the Work page. */
+      category: z.enum(['campaign', 'tech', 'education', 'events', 'social']).optional(),
       /** Sort order within its tier (lower first). */
       order: z.number().default(100),
       /** First video is the main one. */

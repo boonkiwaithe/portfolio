@@ -1,10 +1,13 @@
 ---
-title: Virtuoso — event recaps
+title: Virtuoso
 client: Virtuoso
 year: ""
-roles: [Edit]
-tier: more
+roles: [Idea, Edit, Sound design]
+tier: selected
+category: events
 order: 1
 videos:
-  - { provider: vimeo, id: "", aspect: "16:9" }
+  - { label: Continental Europe Forum, provider: stream, id: "", aspect: "16:9" }
+  - { label: Will we be seeing you in Las Vegas?, provider: stream, id: "", aspect: "16:9" }
+summary: Event films for Virtuoso's forums.
 ---

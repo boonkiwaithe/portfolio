@@ -6,8 +6,17 @@ import { site } from '../site.config';
 import { embedUrl } from '../lib/video';
 
 const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
-const selected = all.filter((e) => e.data.tier === 'selected');
-const more = all.filter((e) => e.data.tier === 'more');
+const work = all.filter((e) => e.data.tier !== 'credit');
+const categories = [
+  { key: 'campaign', label: 'Brand campaigns' },
+  { key: 'tech', label: 'Tech & product' },
+  { key: 'education', label: 'Education' },
+  { key: 'events', label: 'Events' },
+  { key: 'social', label: 'Social & e-commerce' },
+] as const;
+const groups = categories
+  .map((c) => ({ label: c.label, id: c.key, entries: work.filter((e) => e.data.category === c.key), size: 'lg' as const, base: '/work/' }))
+  .filter((g) => g.entries.length > 0);
 const reelReady = Boolean(site.showreel.id);
 ---
 <Base>
@@ -40,12 +49,7 @@ const reelReady = Boolean(site.showreel.id);
     </div>
   </section>
 
-  <WorkIndex
-    groups={[
-      { label: 'Selected work', entries: selected, size: 'lg', base: '/work/' },
-      { label: 'More work', id: 'more', entries: more, size: 'sm', base: '/work/' },
-    ]}
-  />
+  <WorkIndex groups={groups} />
 
   <section id="about" class="section">
     <div class="wrap about">

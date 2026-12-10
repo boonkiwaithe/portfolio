@@ -3,8 +3,9 @@ import { getCollection } from 'astro:content';
 import WorkDetail from '../../components/WorkDetail.astro';
 
 export async function getStaticPaths() {
-  const work = (await getCollection('work', (e) => (e.data.tier === 'selected' || e.data.tier === 'more') && !e.data.draft)).sort(
-    (a, b) => (a.data.tier === b.data.tier ? a.data.order - b.data.order : a.data.tier === 'selected' ? -1 : 1),
+  const cats = ['campaign', 'tech', 'education', 'events', 'social'];
+  const work = (await getCollection('work', (e) => e.data.tier !== 'credit' && !e.data.draft)).sort(
+    (a, b) => cats.indexOf(a.data.category ?? '') - cats.indexOf(b.data.category ?? '') || a.data.order - b.data.order,
   );
   return work.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: work[(i + 1) % work.length] } }));
 }

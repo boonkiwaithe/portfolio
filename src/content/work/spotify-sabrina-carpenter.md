@@ -5,8 +5,9 @@ agency: Mascamedia for Colossal Media
 year: "2024"
 roles: [Edit]
 tier: selected
-order: 3
+category: campaign
+order: 2
 videos:
-  - { provider: vimeo, id: "", aspect: "16:9" }
+  - { provider: stream, id: "", aspect: "16:9" }
 summary: Mural campaign recap.
 ---
