@@ -25,6 +25,7 @@ const gridWide = wide.length > 2;
     <a class="back" href={base === '/work/' ? '/#work' : base}>← {backLabel}</a>
     <p class="eyebrow">{[d.agency ?? d.client, d.year].filter(Boolean).join(' · ')}</p>
     <h1>{d.title}</h1>
+    {d.clientAbout && <p class="about-client">{d.clientAbout}</p>}
     {roleNote ? <p class="role-note">{roleNote}</p> : <p class="roles">{d.roles.join(' · ')}</p>}
 
     <div class:list={['wides', { grid: gridWide }]}>
@@ -72,6 +73,12 @@ const gridWide = wide.length > 2;
     font-weight: 700;
     font-size: clamp(2rem, 5vw, 4rem);
     line-height: 1.05;
+  }
+  .about-client {
+    margin: 12px 0 0;
+    max-width: 640px;
+    font-size: 1rem;
+    color: var(--muted);
   }
   .roles {
     margin: 12px 0 40px;

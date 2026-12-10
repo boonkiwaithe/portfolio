@@ -21,6 +21,8 @@ const work = defineCollection({
     z.object({
       title: z.string(),
       client: z.string(),
+      /** One line on what the client is, for lesser-known brands (shown on the project page). */
+      clientAbout: z.string().optional(),
       /** Who you made it for/through, e.g. "Mascamedia for Colossal Media". */
       agency: z.string().optional(),
       year: z.string(),
