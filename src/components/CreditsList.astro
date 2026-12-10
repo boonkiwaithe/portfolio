@@ -1,5 +1,5 @@
 ---
-/** Compact list for production credits; each spot opens in a shared player dialog. */
+/** Compact list for production credits; each spot opens in the shared player. */
 import type { CollectionEntry } from 'astro:content';
 import { embedUrl, aspectCss } from '../lib/video';
 
@@ -12,15 +12,15 @@ const { entries } = Astro.props;
   {entries.map((e) => (
     <li>
       <div class="head">
-        <h3>{e.data.title}</h3>
-        <span>{e.data.roles.join(', ')} · {e.data.year}</span>
+        <h3>{e.data.client}</h3>
+        <span>{e.data.title !== e.data.client && `${e.data.title.replace(`${e.data.client} — `, '')} · `}{e.data.roles.join(', ')} · {e.data.year}</span>
       </div>
       <ul class="spots">
         {e.data.videos.map((v) => (
           <li>
             {v.id ? (
-              <button type="button" data-embed={embedUrl(v)} data-aspect={aspectCss(v.aspect)} data-title={v.label ?? e.data.title}>
-                {v.label ?? 'Watch'}
+              <button type="button" data-play={embedUrl(v)} data-aspect={aspectCss(v.aspect)} data-title={v.label ?? e.data.title}>
+                <span aria-hidden="true">▶</span> {v.label ?? 'Watch'}
               </button>
             ) : (
               <span class="soon">{v.label}</span>
@@ -32,67 +32,46 @@ const { entries } = Astro.props;
   ))}
 </ul>
 
-<dialog id="player" aria-label="Video player">
-  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-  <div class="frame"></div>
-</dialog>
-
-<script>
-  const dialog = document.getElementById('player') as HTMLDialogElement;
-  const frame = dialog.querySelector('.frame') as HTMLElement;
-  document.querySelectorAll<HTMLButtonElement>('.spots button[data-embed]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const iframe = document.createElement('iframe');
-      iframe.src = b.dataset.embed!;
-      iframe.title = b.dataset.title ?? 'Video';
-      iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
-      iframe.allowFullscreen = true;
-      const aspect = b.dataset.aspect ?? '16 / 9';
-      const [w, h] = aspect.split('/').map(Number);
-      frame.style.aspectRatio = aspect;
-      frame.style.width = `min(100%, calc(80vh * ${w} / ${h}))`;
-      frame.replaceChildren(iframe);
-      dialog.showModal();
-    }),
-  );
-  dialog.addEventListener('close', () => frame.replaceChildren());
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
-  });
-</script>
-
 <style>
   .credits {
     list-style: none;
     margin: 0;
     padding: 0;
+    border-top: 1px solid var(--line);
   }
   .credits > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 8px 32px;
     padding-block: 20px;
     border-bottom: 1px solid var(--line);
   }
+  @media (max-width: 760px) {
+    .credits > li {
+      grid-template-columns: 1fr;
+    }
+  }
   .head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 24px;
-    align-items: baseline;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 4px;
   }
   h3 {
     font-weight: 500;
     font-size: 1.25rem;
   }
   .head span {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
     color: var(--faint);
   }
   .spots {
     list-style: none;
-    margin: 12px 0 0;
+    margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 20px;
+    gap: 0 20px;
   }
   .spots button {
     min-height: 44px;
@@ -103,9 +82,10 @@ const { entries } = Astro.props;
     font: inherit;
     font-size: 0.9375rem;
     cursor: pointer;
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 4px;
+  }
+  .spots button span {
+    font-size: 0.7em;
+    color: var(--accent);
   }
   .spots button:hover {
     color: var(--accent);
@@ -116,37 +96,5 @@ const { entries } = Astro.props;
     min-height: 44px;
     font-size: 0.9375rem;
     color: var(--faint);
-  }
-  dialog {
-    width: min(1100px, 92vw);
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  dialog::backdrop {
-    background: rgb(0 0 0 / 0.85);
-  }
-  .close {
-    display: block;
-    margin-left: auto;
-    width: 44px;
-    height: 44px;
-    background: none;
-    border: 0;
-    color: var(--text);
-    font-size: 2rem;
-    cursor: pointer;
-  }
-  .frame {
-    position: relative;
-    margin-inline: auto;
-    background: #000;
-  }
-  .frame :global(iframe) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
   }
 </style>

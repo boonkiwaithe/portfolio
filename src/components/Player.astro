@@ -1,0 +1,74 @@
+---
+/**
+ * One shared lightbox player for the whole site.
+ * Any element with data-play="<embed url>" (and optional data-aspect="16 / 9", data-title) opens it.
+ */
+---
+<dialog id="player" aria-label="Video player">
+  <form method="dialog"><button class="close" aria-label="Close player">×</button></form>
+  <div class="frame"></div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('player') as HTMLDialogElement;
+  const frame = dialog.querySelector('.frame') as HTMLElement;
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-play]');
+    if (!trigger) return;
+    e.preventDefault();
+    const iframe = document.createElement('iframe');
+    iframe.src = trigger.dataset.play!;
+    iframe.title = trigger.dataset.title ?? 'Video';
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    iframe.allowFullscreen = true;
+    const aspect = trigger.dataset.aspect ?? '16 / 9';
+    const [w, h] = aspect.split('/').map(Number);
+    frame.style.aspectRatio = aspect;
+    frame.style.width = `min(100%, calc(80vh * ${w} / ${h}))`;
+    frame.replaceChildren(iframe);
+    dialog.showModal();
+  });
+  dialog.addEventListener('close', () => frame.replaceChildren());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(1200px, 94vw);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.9);
+  }
+  .close {
+    display: block;
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: 0;
+    color: var(--text);
+    font-size: 2rem;
+    cursor: pointer;
+  }
+  .close:hover {
+    color: var(--accent);
+  }
+  .frame {
+    position: relative;
+    margin-inline: auto;
+    background: #000;
+  }
+  .frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

@@ -1,15 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import WorkTile from '../components/WorkTile.astro';
+import WorkIndex from '../components/WorkIndex.astro';
 import CreditsList from '../components/CreditsList.astro';
-import VideoFacade from '../components/VideoFacade.astro';
 import { site } from '../site.config';
+import { embedUrl } from '../lib/video';
 
 const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const selected = all.filter((e) => e.data.tier === 'selected');
 const more = all.filter((e) => e.data.tier === 'more');
 const credits = all.filter((e) => e.data.tier === 'credit');
+const reelReady = Boolean(site.showreel.id);
 ---
 <Base>
   <section class="wrap hero">
@@ -18,30 +19,30 @@ const credits = all.filter((e) => e.data.tier === 'credit');
     <p class="intro">{site.intro}</p>
   </section>
 
-  <section class="wrap reel" aria-label="Showreel">
-    {site.heroLoop ? (
-      <div class="loop">
-        <video src={site.heroLoop} autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-      </div>
-    ) : null}
-    <VideoFacade video={site.showreel} title="Showreel" eager sizes="(min-width: 1280px) 1216px, 100vw" />
-  </section>
-
-  <section id="work" class="wrap block">
-    <h2>Selected work</h2>
-    <div class="grid large">
-      {selected.map((e) => <WorkTile entry={e} size="large" />)}
-    </div>
-  </section>
-
-  <section id="more" class="section">
-    <div class="wrap">
-      <h2>More work</h2>
-      <div class="grid small">
-        {more.map((e) => <WorkTile entry={e} size="small" />)}
+  <section class="reel" aria-label="Showreel">
+    <div class="screen">
+      {site.heroLoop ? (
+        <video src={site.heroLoop} autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+      ) : (
+        <div class="slate" aria-hidden="true">
+          <span>Reel loop</span>
+        </div>
+      )}
+      <div class="overlay">
+        <span class="tag">Showreel {new Date().getFullYear()}</span>
+        {reelReady ? (
+          <button type="button" class="play" data-play={embedUrl(site.showreel)} data-title="Showreel">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" /></svg>
+            Play reel
+          </button>
+        ) : (
+          <span class="play soon">Reel coming soon</span>
+        )}
       </div>
     </div>
   </section>
+
+  <WorkIndex selected={selected} more={more} />
 
   <section id="credits" class="section">
     <div class="wrap">
@@ -65,49 +66,108 @@ const credits = all.filter((e) => e.data.tier === 'credit');
 
 <style>
   .hero {
-    padding-block: 48px 24px;
+    padding-block: clamp(32px, 6vw, 72px) 40px;
   }
   h1 {
     margin-top: 16px;
     font-weight: 700;
-    font-size: clamp(2.5rem, 6vw, 5.25rem);
-    line-height: 1.02;
-    max-width: 1000px;
+    font-size: clamp(2.75rem, 8vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 16ch;
+    text-wrap: balance;
   }
   .intro {
-    margin: 24px 0 0;
+    margin: 28px 0 0;
     font-size: 1.1875rem;
     line-height: 1.55;
     color: var(--muted);
-    max-width: 640px;
+    max-width: 600px;
   }
+
+  /* full-bleed reel with letterbox margins */
   .reel {
-    padding-block: 32px 96px;
+    padding: 24px 0 clamp(56px, 8vw, 96px);
+  }
+  .screen {
     position: relative;
-  }
-  .loop video {
+    aspect-ratio: 21 / 9;
+    max-height: 80vh;
     width: 100%;
-    display: block;
+    overflow: hidden;
+    background: var(--surface);
   }
-  .block {
-    padding-bottom: 96px;
+  @media (max-width: 760px) {
+    .screen {
+      aspect-ratio: 4 / 5;
+    }
   }
-  .block h2 {
-    font-weight: 500;
-    font-size: 2rem;
-    margin-bottom: 32px;
+  .screen video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
-  .grid {
+  .slate {
+    position: absolute;
+    inset: 0;
     display: grid;
-    gap: 48px 32px;
+    place-items: center;
+    background:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px),
+      #161616;
   }
-  .grid.large {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  .slate span {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.8125rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
   }
-  .grid.small {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-    gap: 32px 24px;
+  .overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding: clamp(16px, 3vw, 32px) var(--pad);
+    background: linear-gradient(0deg, rgb(0 0 0 / 0.6), transparent);
   }
+  .tag {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .play {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid var(--text);
+    background: rgb(13 13 13 / 0.4);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .play:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d0d0d;
+  }
+  .play.soon {
+    cursor: default;
+    border-color: var(--faint);
+    color: var(--muted);
+  }
+
   .lede {
     margin: -16px 0 24px;
     font-size: 1.0625rem;

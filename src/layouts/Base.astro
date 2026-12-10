@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../site.config';
+import Player from '../components/Player.astro';
 
 interface Props {
   title?: string;
@@ -46,7 +47,6 @@ const person = {
       <a href={base} class="brand">{site.name.toUpperCase()}</a>
       <nav aria-label="Main">
         <a href={`${base}#work`}>Work</a>
-        <a href={`${base}#more`}>More work</a>
         <a href={`${base}#credits`}>Production</a>
         <a href={`${base}#about`}>About</a>
         <a href={`${base}#contact`} class="accent">Contact</a>
@@ -65,6 +65,7 @@ const person = {
         </div>
       </div>
     </footer>
+    <Player />
   </body>
 </html>
 

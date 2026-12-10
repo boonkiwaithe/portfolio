@@ -33,6 +33,8 @@ const work = defineCollection({
       videos: z.array(video).default([]),
       /** Optional poster still; without it the host's thumbnail (or a placeholder) is used. */
       poster: image().optional(),
+      /** Optional short muted loop (MP4 URL) shown when the project is hovered in the index. */
+      preview: z.string().optional(),
       summary: z.string().optional(),
       draft: z.boolean().default(false),
     }),

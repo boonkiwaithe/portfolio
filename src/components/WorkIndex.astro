@@ -1,0 +1,373 @@
+---
+/**
+ * The index: a large-type list of projects. Hovering or focusing a row brings its
+ * preview (loop, poster, or a placeholder card) up full-bleed behind the list,
+ * with a running timecode. On touch screens rows show an inline thumbnail instead.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { hostThumbnail } from '../lib/video';
+
+interface Props {
+  selected: CollectionEntry<'work'>[];
+  more: CollectionEntry<'work'>[];
+}
+const { selected, more } = Astro.props;
+
+// A quiet, distinct tint per project for placeholder cards (until real stills exist).
+const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+type Row = { entry: CollectionEntry<'work'>; n: string; href: string | null; size: 'lg' | 'sm' };
+const rows: Row[] = [
+  ...selected.map((entry, i) => ({ entry, n: pad(i + 1), href: `/work/${entry.id}/`, size: 'lg' as const })),
+  ...more.map((entry, i) => ({ entry, n: pad(selected.length + i + 1), href: null, size: 'sm' as const })),
+];
+const meta = (e: CollectionEntry<'work'>) => [e.data.client, e.data.year].filter(Boolean).join(' · ');
+const thumbOf = (e: CollectionEntry<'work'>) => (e.data.videos[0] ? hostThumbnail(e.data.videos[0]) : null);
+---
+<section id="work" class="index" aria-label="Work">
+  <div class="stage" aria-hidden="true">
+    {rows.map(({ entry, n }) => (
+      <div class="layer" data-layer={entry.id} style={`--h: ${hue(entry.id)}`}>
+        {entry.data.poster ? (
+          <Image src={entry.data.poster} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="lazy" />
+        ) : thumbOf(entry) ? (
+          <img src={thumbOf(entry)!} alt="" loading="lazy" />
+        ) : (
+          <div class="card">
+            <span class="card-n">{n}</span>
+            <span class="card-client">{entry.data.client}</span>
+          </div>
+        )}
+        {entry.data.preview && <video data-src={entry.data.preview} muted loop playsinline preload="none"></video>}
+      </div>
+    ))}
+    <div class="hud">
+      <span class="rec"><i></i> PREVIEW</span>
+      <span class="tc" data-tc>00:00:00:00</span>
+    </div>
+    <div class="frame-marks"><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="wrap list">
+    <p class="eyebrow label">Selected work</p>
+    <ol>
+      {rows.map(({ entry, n, href, size }, i) => (
+        <Fragment>
+          {size === 'sm' && rows[i - 1]?.size === 'lg' && (
+            <li class="divider" id="more" aria-hidden="true"><span class="eyebrow">More work</span></li>
+          )}
+          <li class={`row ${size}`} data-row={entry.id}>
+            {href ? (
+              <a href={href} class="hit">
+                <span class="n">{n}</span>
+                <span class="title">{entry.data.title}</span>
+                <span class="meta">{meta(entry)}</span>
+                <span class="roles">{entry.data.roles.join(' · ')}</span>
+              </a>
+            ) : (
+              <div class="hit" tabindex="0">
+                <span class="n">{n}</span>
+                <span class="title">{entry.data.title}</span>
+                <span class="meta">{meta(entry)}</span>
+                <span class="roles">{entry.data.roles.join(' · ')}</span>
+              </div>
+            )}
+          </li>
+        </Fragment>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector('.index') as HTMLElement | null;
+  if (root) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const tc = root.querySelector('[data-tc]') as HTMLElement;
+    let active: string | null = null;
+    let start = 0;
+    let raf = 0;
+
+    const fmt = (ms: number) => {
+      const f = Math.floor((ms / 1000) * 24);
+      const ff = f % 24, s = Math.floor(f / 24) % 60, m = Math.floor(f / 1440) % 60, h = Math.floor(f / 86400);
+      return [h, m, s, ff].map((v) => String(v).padStart(2, '0')).join(':');
+    };
+    const tick = (t: number) => {
+      tc.textContent = fmt(t - start);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const activate = (id: string | null) => {
+      if (id === active) return;
+      root.querySelectorAll('.layer.on').forEach((l) => {
+        l.classList.remove('on');
+        l.querySelector('video')?.pause();
+      });
+      active = id;
+      root.classList.toggle('previewing', Boolean(id));
+      root.querySelectorAll('.row').forEach((r) => r.classList.toggle('active', (r as HTMLElement).dataset.row === id));
+      cancelAnimationFrame(raf);
+      if (!id) return;
+      const layer = root.querySelector(`[data-layer="${id}"]`);
+      layer?.classList.add('on');
+      const v = layer?.querySelector('video') as HTMLVideoElement | null;
+      if (v && !reduce) {
+        if (!v.src) v.src = v.dataset.src!;
+        v.play().catch(() => {});
+      }
+      if (!reduce) {
+        start = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    if (canHover) {
+      root.querySelectorAll<HTMLElement>('.row').forEach((r) => {
+        r.addEventListener('pointerenter', () => activate(r.dataset.row!));
+      });
+      root.querySelector('ol')?.addEventListener('pointerleave', () => activate(null));
+    } else {
+      // Touch screens: the row crossing the middle of the screen drives the backdrop.
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const en of entries) if (en.isIntersecting) activate((en.target as HTMLElement).dataset.row!);
+        },
+        { rootMargin: '-45% 0px -45% 0px' },
+      );
+      root.querySelectorAll<HTMLElement>('.row').forEach((r) => io.observe(r));
+      new IntersectionObserver(([en]) => { if (!en.isIntersecting) activate(null); }).observe(root.querySelector('ol')!);
+    }
+    root.addEventListener('focusin', (e) => {
+      const r = (e.target as HTMLElement).closest<HTMLElement>('.row');
+      if (r) activate(r.dataset.row!);
+    });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node)) activate(null);
+    });
+  }
+</script>
+
+<style>
+  .index {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(48px, 8vw, 96px);
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---------- stage: sticky full-bleed backdrop ---------- */
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    margin-bottom: -100vh;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 0.45s ease, transform 1.2s ease;
+    background: hsl(var(--h) 28% 11%);
+  }
+  .layer.on {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .layer :global(img),
+  .layer video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* darken so the type on top stays readable */
+  .layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(13 13 13 / 0.85) 0%, rgb(13 13 13 / 0.45) 60%, rgb(13 13 13 / 0.3) 100%);
+  }
+  .card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 6vw 6vw calc(6vw + 56px);
+    background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);
+  }
+  .card-n {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(8rem, 28vw, 26rem);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--h) 40% 45%);
+  }
+  .card-client {
+    margin-top: 16px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: hsl(var(--h) 30% 62%);
+  }
+
+  .hud {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--soft);
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 1;
+  }
+  .rec i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 1px;
+    animation: blink 1.2s steps(2) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .frame-marks {
+    position: absolute;
+    inset: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 1;
+  }
+  .frame-marks i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid rgb(242 242 242 / 0.55);
+  }
+  .frame-marks i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .frame-marks i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .frame-marks i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .frame-marks i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+  .previewing .hud,
+  .previewing .frame-marks {
+    opacity: 1;
+  }
+
+  /* ---------- list ---------- */
+  .label {
+    margin-bottom: 24px;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .hit {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    grid-template-areas: 'n title meta' 'n roles roles';
+    column-gap: 16px;
+    align-items: baseline;
+    padding-block: 14px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    color: var(--text);
+    outline-offset: -2px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+  .n {
+    grid-area: n;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.8125rem;
+    color: var(--faint);
+  }
+  .title {
+    grid-area: title;
+    font-family: var(--display);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    transition: transform 0.35s ease, color 0.2s;
+  }
+  .lg .title {
+    font-size: clamp(1.75rem, 4.6vw, 4.25rem);
+  }
+  .sm .title {
+    font-size: clamp(1.25rem, 2.4vw, 2rem);
+  }
+  .meta {
+    grid-area: meta;
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .roles {
+    grid-area: roles;
+    margin-top: 6px;
+    font-size: 0.875rem;
+    color: var(--muted);
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.35s ease;
+  }
+  .divider {
+    padding: 56px 0 8px;
+  }
+
+  /* dim the rows that aren't being previewed */
+  .previewing .row:not(.active) .hit {
+    opacity: 0.28;
+  }
+  .row.active .title {
+    transform: translateX(12px);
+  }
+  .row.active .roles {
+    max-height: 2em;
+    opacity: 1;
+  }
+
+  @media (max-width: 760px) {
+    .hit {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      grid-template-areas: 'n title' 'n meta' 'n roles';
+      row-gap: 6px;
+    }
+    .meta {
+      white-space: normal;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layer,
+    .title,
+    .roles {
+      transition: none;
+    }
+    .rec i {
+      animation: none;
+    }
+  }
+</style>
