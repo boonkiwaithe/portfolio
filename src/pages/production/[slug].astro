@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import WorkDetail from '../../components/WorkDetail.astro';
+
+export async function getStaticPaths() {
+  const credits = (await getCollection('work', (e) => e.data.tier === 'credit' && !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return credits.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: credits[(i + 1) % credits.length] } }));
+}
+const { entry, next } = Astro.props;
+---
+<WorkDetail
+  entry={entry}
+  next={next}
+  base="/production/"
+  backLabel="All production"
+  roleNote="My role: production assistant on set. Not edited by me."
+/>

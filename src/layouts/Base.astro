@@ -46,8 +46,8 @@ const person = {
     <header class="wrap site-header">
       <a href={base} class="brand">{site.name.toUpperCase()}</a>
       <nav aria-label="Main">
-        <a href={`${base}#work`}>Work</a>
-        <a href={`${base}#credits`}>Production</a>
+        <a href={`${base}#work`} aria-current={Astro.url.pathname === '/' || Astro.url.pathname.startsWith('/work/') ? 'page' : undefined}>Work</a>
+        <a href="/production/" aria-current={Astro.url.pathname.startsWith('/production') ? 'page' : undefined}>Production</a>
         <a href={`${base}#about`}>About</a>
         <a href={`${base}#contact`} class="accent">Contact</a>
       </nav>
@@ -97,6 +97,11 @@ const person = {
   }
   .accent {
     color: var(--accent);
+  }
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 6px;
   }
   .mail {
     display: inline-block;

@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WorkIndex from '../../components/WorkIndex.astro';
+
+const credits = (await getCollection('work', (e) => e.data.tier === 'credit' && !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Production — Carlos Waithe" description="Production assistant credits on commercial shoots in Buenos Aires.">
+  <section class="wrap intro">
+    <p class="eyebrow">Production</p>
+    <h1>On set.</h1>
+    <p class="lede">Commercial shoots in Buenos Aires where I worked as a production assistant. These are credits for the set, not edits of mine. My editing work is on the <a href="/#work">Work</a> page.</p>
+  </section>
+  <WorkIndex
+    ariaLabel="Production credits"
+    groups={[{ label: 'Production assistant', entries: credits, size: 'lg', base: '/production/', sub: (e) => `${e.data.roles.join(' · ')} · ${e.data.videos.length} ${e.data.videos.length === 1 ? 'spot' : 'spots'}` }]}
+  />
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(32px, 6vw, 72px) 48px;
+  }
+  h1 {
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: clamp(2.75rem, 8vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    margin: 28px 0 0;
+    max-width: 600px;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .lede a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

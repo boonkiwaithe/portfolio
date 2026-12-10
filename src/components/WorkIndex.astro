@@ -8,25 +8,42 @@ import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { hostThumbnail } from '../lib/video';
 
+export type Group = {
+  label: string;
+  id?: string;
+  entries: CollectionEntry<'work'>[];
+  size: 'lg' | 'sm';
+  /** Detail page base path, e.g. '/work/' or '/production/'. */
+  base: string;
+  /** Line under each title, e.g. roles. Defaults to the entry's roles. */
+  sub?: (e: CollectionEntry<'work'>) => string;
+};
 interface Props {
-  selected: CollectionEntry<'work'>[];
-  more: CollectionEntry<'work'>[];
+  groups: Group[];
+  ariaLabel?: string;
 }
-const { selected, more } = Astro.props;
+const { groups, ariaLabel = 'Work' } = Astro.props;
 
 // A quiet, distinct tint per project for placeholder cards (until real stills exist).
 const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-type Row = { entry: CollectionEntry<'work'>; n: string; href: string | null; size: 'lg' | 'sm' };
-const rows: Row[] = [
-  ...selected.map((entry, i) => ({ entry, n: pad(i + 1), href: `/work/${entry.id}/`, size: 'lg' as const })),
-  ...more.map((entry, i) => ({ entry, n: pad(selected.length + i + 1), href: null, size: 'sm' as const })),
-];
+type Row = { entry: CollectionEntry<'work'>; n: string; href: string; size: 'lg' | 'sm'; sub: string; heading?: Group };
+let count = 0;
+const rows: Row[] = groups.flatMap((g) =>
+  g.entries.map((entry, i) => ({
+    entry,
+    n: pad(++count),
+    href: `${g.base}${entry.id}/`,
+    size: g.size,
+    sub: g.sub ? g.sub(entry) : entry.data.roles.join(' · '),
+    heading: i === 0 ? g : undefined,
+  })),
+);
 const meta = (e: CollectionEntry<'work'>) => [e.data.client, e.data.year].filter(Boolean).join(' · ');
 const thumbOf = (e: CollectionEntry<'work'>) => (e.data.videos[0] ? hostThumbnail(e.data.videos[0]) : null);
 ---
-<section id="work" class="index" aria-label="Work">
+<section id="work" class="index" aria-label={ariaLabel}>
   <div class="stage" aria-hidden="true">
     {rows.map(({ entry, n }) => (
       <div class="layer" data-layer={entry.id} style={`--h: ${hue(entry.id)}`}>
@@ -51,29 +68,19 @@ const thumbOf = (e: CollectionEntry<'work'>) => (e.data.videos[0] ? hostThumbnai
   </div>
 
   <div class="wrap list">
-    <p class="eyebrow label">Selected work</p>
     <ol>
-      {rows.map(({ entry, n, href, size }, i) => (
+      {rows.map(({ entry, n, href, size, sub, heading }) => (
         <Fragment>
-          {size === 'sm' && rows[i - 1]?.size === 'lg' && (
-            <li class="divider" id="more" aria-hidden="true"><span class="eyebrow">More work</span></li>
+          {heading && (
+            <li class:list={['divider', { first: n === '01' }]} id={heading.id} aria-hidden="true"><span class="eyebrow">{heading.label}</span></li>
           )}
           <li class={`row ${size}`} data-row={entry.id}>
-            {href ? (
-              <a href={href} class="hit">
-                <span class="n">{n}</span>
-                <span class="title">{entry.data.title}</span>
-                <span class="meta">{meta(entry)}</span>
-                <span class="roles">{entry.data.roles.join(' · ')}</span>
-              </a>
-            ) : (
-              <div class="hit" tabindex="0">
-                <span class="n">{n}</span>
-                <span class="title">{entry.data.title}</span>
-                <span class="meta">{meta(entry)}</span>
-                <span class="roles">{entry.data.roles.join(' · ')}</span>
-              </div>
-            )}
+            <a href={href} class="hit">
+              <span class="n">{n}</span>
+              <span class="title">{entry.data.title}</span>
+              <span class="meta">{meta(entry)}</span>
+              <span class="roles">{sub}</span>
+            </a>
           </li>
         </Fragment>
       ))}
@@ -336,6 +343,9 @@ const thumbOf = (e: CollectionEntry<'work'>) => (e.data.videos[0] ? hostThumbnai
   }
   .divider {
     padding: 56px 0 8px;
+  }
+  .divider.first {
+    padding-top: 0;
   }
 
   /* dim the rows that aren't being previewed */

@@ -2,14 +2,12 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import WorkIndex from '../components/WorkIndex.astro';
-import CreditsList from '../components/CreditsList.astro';
 import { site } from '../site.config';
 import { embedUrl } from '../lib/video';
 
 const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const selected = all.filter((e) => e.data.tier === 'selected');
 const more = all.filter((e) => e.data.tier === 'more');
-const credits = all.filter((e) => e.data.tier === 'credit');
 const reelReady = Boolean(site.showreel.id);
 ---
 <Base>
@@ -42,15 +40,12 @@ const reelReady = Boolean(site.showreel.id);
     </div>
   </section>
 
-  <WorkIndex selected={selected} more={more} />
-
-  <section id="credits" class="section">
-    <div class="wrap">
-      <h2>Production</h2>
-      <p class="lede">Production assistant on commercial shoots in Buenos Aires.</p>
-      <CreditsList entries={credits} />
-    </div>
-  </section>
+  <WorkIndex
+    groups={[
+      { label: 'Selected work', entries: selected, size: 'lg', base: '/work/' },
+      { label: 'More work', id: 'more', entries: more, size: 'sm', base: '/work/' },
+    ]}
+  />
 
   <section id="about" class="section">
     <div class="wrap about">
