@@ -28,5 +28,5 @@ export const site = {
   /** Muted autoplay loop for the hero, e.g. '/hero-loop.mp4' (keep under ~20 MB). */
   heroLoop: null as string | null,
   /** Cloudflare Stream customer subdomain code, needed only if provider "stream" is used. */
-  streamCustomerCode: '',
+  streamCustomerCode: '7jj9vb4omuu1rzo5',
 };
