@@ -1,13 +1,13 @@
 ---
 title: Virtuoso
 client: Virtuoso
-year: ""
+year: "2026"
 roles: [Idea, Edit, Sound design]
 tier: selected
 category: events
 order: 1
 videos:
-  - { label: Continental Europe Forum, provider: stream, id: "", aspect: "16:9" }
-  - { label: Will we be seeing you in Las Vegas?, provider: stream, id: "", aspect: "16:9" }
-summary: Event films for Virtuoso's forums.
+  - { label: "Continental Europe Forum 2026", provider: stream, id: "da19e62c5ddfb6271f86514402ac1e15", aspect: "16:9" }
+  - { label: "United Kingdom & Ireland Forum 2026", provider: stream, id: "38d7fbe7367663ba52828be2ead4440c", aspect: "16:9" }
+summary: Event films for Virtuoso's regional forums.
 ---

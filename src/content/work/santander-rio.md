@@ -6,5 +6,5 @@ roles: [Production assistant]
 tier: credit
 order: 4
 videos:
-  - { label: Qatar 2022, provider: vimeo, id: "" }
+  - { label: "Qatar 2022", provider: stream, id: "0a2a7cf830f58ed46a1387dcfa04646b", aspect: "16:9" }
 ---

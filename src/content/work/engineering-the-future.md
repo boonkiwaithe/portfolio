@@ -8,7 +8,7 @@ tier: selected
 category: tech
 order: 2
 videos:
-  - { provider: stream, id: "", aspect: "16:9" }
-summary: The founder's brand film, directed remotely and built from an interview shot on iPhones.
+  - { provider: stream, id: "216326c52b8fc111a77f35a0a2962a75", aspect: "16:9" }
+summary: The founder's brand film, an interview directed entirely remotely.
 ---
-I wrote the interview questions, directed the shoot in Canada remotely (lighting, framing, coverage) and turned an iPhone-recorded interview into a single, fluid story. Approved for the company's website and LinkedIn.
+I wrote the interview questions and directed the shoot in Canada remotely: the lighting setup, framing and a B-camera, all over a call. Then I edited the interview into a single, fluid story. Approved for the company's website and LinkedIn.

@@ -8,7 +8,7 @@ tier: selected
 category: campaign
 order: 1
 videos:
-  - { label: Final, provider: stream, id: "", aspect: "16:9" }
-  - { label: Raw, provider: stream, id: "", aspect: "16:9" }
-summary: Campaign recap, cut to the agency storyboard. Raw vs. final inside.
+  - { label: "16:9", provider: stream, id: "0d42a1e78f822d10b26ec6402eb0df14", aspect: "16:9" }
+  - { label: "9:16", provider: stream, id: "ba216229590aeba9beb973a4b0f27f44", aspect: "9:16" }
+summary: Campaign recap in 16:9 and 9:16.
 ---

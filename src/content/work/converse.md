@@ -1,5 +1,5 @@
 ---
-title: Converse x [CONFIRM]
+title: Converse x Oklahoma City Thunder
 client: Converse
 agency: Mascamedia for Colossal Media
 year: "2024"
@@ -8,7 +8,7 @@ tier: selected
 category: campaign
 order: 3
 videos:
-  - { label: "16:9", provider: stream, id: "", aspect: "16:9" }
-  - { label: "9:16", provider: stream, id: "", aspect: "9:16" }
-summary: Campaign recap, 16:9 and 9:16.
+  - { label: "16:9", provider: stream, id: "dade4d0518bc495091759598b56f9828", aspect: "16:9" }
+  - { label: "9:16", provider: stream, id: "2665634c65618723d7f9b753df4e95da", aspect: "9:16" }
+summary: Recap filmed at a Thunder game, around Converse's collaboration with Shai Gilgeous-Alexander. 16:9 and 9:16.
 ---

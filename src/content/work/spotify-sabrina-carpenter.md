@@ -8,6 +8,6 @@ tier: selected
 category: campaign
 order: 2
 videos:
-  - { provider: stream, id: "", aspect: "16:9" }
+  - { provider: stream, id: "cc257a416bee3a9b5f0afa160e28d270", aspect: "16:9" }
 summary: Mural campaign recap.
 ---
