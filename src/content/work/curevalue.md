@@ -3,7 +3,7 @@ title: CureValue
 client: CureValue
 clientAbout: "A medical tourism platform that helps patients, mostly from the US, compare treatments abroad, from hair transplants to dental implants."
 year: "2026"
-roles: [Edit]
+roles: [Edit, Motion]
 tier: selected
 category: social
 order: 1

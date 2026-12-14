@@ -13,7 +13,7 @@ const credits = (await getCollection('work', (e) => e.data.tier === 'credit' && 
   </section>
   <WorkIndex
     ariaLabel="Production credits"
-    groups={[{ label: 'Production assistant', entries: credits, size: 'lg', base: '/production/', sub: (e) => `${e.data.roles.join(' · ')} · ${e.data.videos.length} ${e.data.videos.length === 1 ? 'spot' : 'spots'}` }]}
+    groups={[{ label: 'Production assistant', entries: credits, size: 'lg', base: '/production/' }]}
   />
 </Base>
 

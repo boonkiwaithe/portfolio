@@ -26,6 +26,7 @@ const reelReady = Boolean(site.showreel.id);
     <p class="intro">{site.intro}</p>
   </section>
 
+  {reelReady && (
   <section class="reel" aria-label="Showreel">
     <div class="screen">
       {site.heroLoop ? (
@@ -48,6 +49,7 @@ const reelReady = Boolean(site.showreel.id);
       </div>
     </div>
   </section>
+  )}
 
   <WorkIndex groups={groups} />
 
