@@ -15,7 +15,7 @@ export const site = {
   about: [
     "I'm Carlos, a video producer and editor from Caracas, living in Buenos Aires.",
     "I got into this through photography. I spent years taking pictures before I picked up a video camera, and later moved to Buenos Aires to study Image and Sound Design at UBA. These days most of my work happens in post, but I still think like someone who's been on set. When we're planning a shoot, I'm already thinking about what the edit is going to need.",
-    "The part I enjoy most is figuring out how to make an idea work on screen. How do we explain this product? What's the clearest way to show it? I like bringing options to the table, and when something isn't working, I try to come with a fix, not just the problem.",
+    "The part I enjoy most is figuring out how to make an idea work on screen. How do we explain this product? What's the clearest way to show it? I like bringing options to the table, and when something isn't working, I try to come up with a fix, not just the problem.",
     "I've worked with agencies, brands, YouTube channels and startups, in English and Spanish: from campaign recaps for Acne Studios and Spotify to product launches for tech companies and lessons for PHLEARN's YouTube channel.",
     "If you have something in mind, even if it's still rough, write to me. I'm happy to talk it through.",
   ],

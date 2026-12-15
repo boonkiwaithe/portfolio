@@ -54,7 +54,7 @@ const first = rows[0];
           {heading && (
             <li class:list={['divider', { first: n === '01' }]} id={group.id} aria-hidden="true">
               <span class="eyebrow">{group.label}</span>
-              <span class="tally">{pad(group.entries.length)}</span>
+              {' '}<span class="tally">{pad(group.entries.length)}</span>
             </li>
           )}
           <li
@@ -68,6 +68,7 @@ const first = rows[0];
             <a href={href} class="hit">
               <span class="n">{n}</span>
               <span class="title">{localize(entry, lang).title}</span>
+              {localize(entry, lang).tagline && <span class="tagline">{localize(entry, lang).tagline}</span>}
               <span class="meta">{meta(entry)}</span>
               <span class="roles">{sub}</span>
               <span class="go" aria-hidden="true">→</span>
@@ -167,7 +168,7 @@ const first = rows[0];
     position: relative;
     display: grid;
     grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-    grid-template-areas: 'n title meta' 'n roles roles';
+    grid-template-areas: 'n title meta' 'n tagline tagline' 'n roles roles';
     column-gap: 16px;
     align-items: baseline;
     padding: 18px 2.5rem 18px 0;
@@ -204,6 +205,12 @@ const first = rows[0];
     text-transform: uppercase;
     color: var(--muted);
     white-space: nowrap;
+  }
+  .tagline {
+    grid-area: tagline;
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    color: var(--soft);
   }
   .roles {
     grid-area: roles;
@@ -310,7 +317,7 @@ const first = rows[0];
   @media (max-width: 760px) {
     .hit {
       grid-template-columns: 2.25rem minmax(0, 1fr);
-      grid-template-areas: 'n title' 'n meta' 'n roles';
+      grid-template-areas: 'n title' 'n tagline' 'n meta' 'n roles';
       row-gap: 6px;
       padding-right: 0;
     }

@@ -118,6 +118,7 @@ export function localize(entry: CollectionEntry<'work'>, lang: Lang) {
   return {
     title: es?.title ?? d.title,
     summary: es?.summary ?? d.summary,
+    tagline: es?.tagline ?? d.tagline,
     clientAbout: es?.clientAbout ?? d.clientAbout,
     roles: lang === 'es' ? d.roles.map((r) => rolesEs[r] ?? r) : d.roles,
     agency: es && d.agency ? d.agency.replace(' for ', ' para ') : d.agency,

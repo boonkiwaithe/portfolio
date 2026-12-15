@@ -41,6 +41,8 @@ const work = defineCollection({
       poster: image().optional(),
       /** Optional short muted loop (MP4 URL) shown when the project is hovered in the index. */
       preview: z.string().optional(),
+      /** Short line shown under the title in the index. */
+      tagline: z.string().optional(),
       summary: z.string().optional(),
       draft: z.boolean().default(false),
       /** Spanish copy for /es. Anything left out falls back to the English. */
@@ -48,6 +50,7 @@ const work = defineCollection({
         .object({
           title: z.string().optional(),
           clientAbout: z.string().optional(),
+          tagline: z.string().optional(),
           summary: z.string().optional(),
           /** One per video, in the same order as `videos`. */
           labels: z.array(z.string()).optional(),
