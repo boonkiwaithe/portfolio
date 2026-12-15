@@ -1,6 +1,6 @@
 /**
  * Site-wide text and links. Edit here; every page reads from this file.
- * Spanish (/es) will get a sibling object later.
+ * Spanish copy for /es lives in `es` below.
  */
 export const site = {
   name: 'Carlos Waithe',
@@ -19,7 +19,7 @@ export const site = {
     "I've worked with agencies, brands, YouTube channels and startups, in English and Spanish: from campaign recaps for Acne Studios and Spotify to product launches for tech companies and lessons for PHLEARN's YouTube channel.",
     "If you have something in mind, even if it's still rough, write to me. I'm happy to talk it through.",
   ],
-  email: 'carlosewaithe@gmail.com',
+  email: 'hola@carloswaithe.com',
   links: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/carloswaithe/' },
     // { label: 'Vimeo', href: 'https://vimeo.com/...' },
@@ -32,4 +32,21 @@ export const site = {
   heroLoop: null as string | null,
   /** Cloudflare Stream customer subdomain code, needed only if provider "stream" is used. */
   streamCustomerCode: '7jj9vb4omuu1rzo5',
+  /** Spanish (neutral, with "tú"). */
+  es: {
+    role: 'Productor y editor de video',
+    title: 'Carlos Waithe — Productor y editor de video',
+    description:
+      'Productor y editor de video en Buenos Aires. Concepto, storyboard, edición y motion para marcas y equipos.',
+    headline: 'Productor y editor de video en Buenos Aires.',
+    intro:
+      'Ayudo a marcas y equipos a definir qué tiene que decir un video, y después lo hago: concepto, storyboard, edición y motion.',
+    about: [
+      'Soy Carlos, productor y editor de video. Soy de Caracas y vivo en Buenos Aires.',
+      'Llegué a esto por la fotografía. Pasé años tomando fotos antes de empezar a filmar, y después me mudé a Buenos Aires para estudiar Diseño de Imagen y Sonido en la UBA. Hoy la mayor parte de mi trabajo pasa en la posproducción, pero sigo pensando como alguien que estuvo en el set. Cuando planeamos un rodaje, ya estoy pensando en lo que va a necesitar la edición.',
+      'Lo que más disfruto es encontrar la forma de que una idea funcione en pantalla. ¿Cómo explicamos este producto? ¿Cuál es la manera más clara de mostrarlo? Me gusta llegar con opciones, y cuando algo no funciona, trato de traer una solución, no solo el problema.',
+      'He trabajado con agencias, marcas, canales de YouTube y startups, en inglés y en español: desde videos resumen de campañas para Acne Studios y Spotify hasta lanzamientos de producto para empresas de tecnología y lecciones para el canal de YouTube de PHLEARN.',
+      'Si tienes algo en mente, aunque todavía no esté del todo definido, escríbeme. Con gusto lo conversamos.',
+    ],
+  },
 };

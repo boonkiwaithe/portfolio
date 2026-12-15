@@ -43,6 +43,18 @@ const work = defineCollection({
       preview: z.string().optional(),
       summary: z.string().optional(),
       draft: z.boolean().default(false),
+      /** Spanish copy for /es. Anything left out falls back to the English. */
+      es: z
+        .object({
+          title: z.string().optional(),
+          clientAbout: z.string().optional(),
+          summary: z.string().optional(),
+          /** One per video, in the same order as `videos`. */
+          labels: z.array(z.string()).optional(),
+          /** Plain paragraphs separated by a blank line. */
+          body: z.string().optional(),
+        })
+        .optional(),
     }),
 });
 

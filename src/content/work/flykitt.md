@@ -14,4 +14,6 @@ videos:
   - { label: "Paige \u2014 I", provider: stream, id: "dd82076321aff26e5f5b790cb7d88ad0", aspect: "9:16", thumb: 6.8 }
   - { label: "Paige \u2014 II", provider: stream, id: "4e530842126fd451e90d9ac46da49183", aspect: "9:16", thumb: 11.3 }
 summary: A series of promos and creator-led verticals.
+es:
+  summary: "Una serie de promos y videos verticales con creadores de contenido."
 ---

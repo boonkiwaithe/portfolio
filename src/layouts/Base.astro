@@ -2,20 +2,31 @@
 import '../styles/global.css';
 import { site } from '../site.config';
 import Player from '../components/Player.astro';
+import { ui, path, counterpart, type Lang } from '../i18n';
 
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  lang?: Lang;
+  /** Set false on pages with no counterpart in the other language (e.g. 404). */
+  alternates?: boolean;
 }
-const { title = site.title, description = site.description, ogImage } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const base = import.meta.env.BASE_URL;
+const { lang = 'en', alternates = true, ogImage } = Astro.props;
+const copy = lang === 'es' ? site.es : site;
+const { title = copy.title, description = copy.description } = Astro.props;
+const t = ui[lang];
+const here = Astro.url.pathname;
+const canonical = new URL(here, Astro.site);
+const enUrl = new URL(counterpart(here, 'en'), Astro.site);
+const esUrl = new URL(counterpart(here, 'es'), Astro.site);
+const home = path(lang, '/');
+const isWork = here === home || here.startsWith(path(lang, '/work/'));
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
-  jobTitle: site.role,
+  jobTitle: copy.role,
   url: Astro.site?.href,
   email: `mailto:${site.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
@@ -23,13 +34,21 @@ const person = {
 };
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates && (
+      <Fragment>
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="es" href={esUrl} />
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+      </Fragment>
+    )}
+    <meta property="og:locale" content={lang === 'es' ? 'es_419' : 'en_US'} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
@@ -42,22 +61,27 @@ const person = {
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <header class="wrap site-header">
-      <a href={base} class="brand">{site.name.toUpperCase()}</a>
-      <nav aria-label="Main">
-        <a href={`${base}#work`} aria-current={Astro.url.pathname === '/' || Astro.url.pathname.startsWith('/work/') ? 'page' : undefined}>Work</a>
-        <a href="/production/" aria-current={Astro.url.pathname.startsWith('/production') ? 'page' : undefined}>Production</a>
-        <a href={`${base}#about`}>About</a>
-        <a href={`${base}#contact`} class="accent">Contact</a>
+      <a href={home} class="brand">{site.name.toUpperCase()}</a>
+      <nav aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+        <a href={`${home}#work`} aria-current={isWork ? 'page' : undefined}>{t.nav.work}</a>
+        <a href={path(lang, '/production/')} aria-current={here.startsWith(path(lang, '/production')) ? 'page' : undefined}>{t.nav.production}</a>
+        <a href={`${home}#about`}>{t.nav.about}</a>
+        <a href={`${home}#contact`} class="accent">{t.nav.contact}</a>
       </nav>
+      <span class="lang" role="group" aria-label={t.langLabel}>
+        {lang === 'en' ? <span aria-current="true">EN</span> : <a href={enUrl.pathname} hreflang="en" lang="en" title="English">EN</a>}
+        <span class="sep" aria-hidden="true">/</span>
+        {lang === 'es' ? <span aria-current="true">ES</span> : <a href={esUrl.pathname} hreflang="es" lang="es" title="Español">ES</a>}
+      </span>
     </header>
     <main id="main">
       <slot />
     </main>
     <footer id="contact" class="section">
       <div class="wrap">
-        <p class="eyebrow">Contact</p>
+        <p class="eyebrow">{t.contact}</p>
         <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
         <div class="footer-links">
           {site.links.map((l) => <a href={l.href} rel="me">{l.label}</a>)}
@@ -65,7 +89,7 @@ const person = {
         </div>
       </div>
     </footer>
-    <Player />
+    <Player lang={lang} />
   </body>
 </html>
 
@@ -91,12 +115,70 @@ const person = {
     font-size: 0.9375rem;
   }
   nav a {
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
   }
   .accent {
     color: var(--accent);
+  }
+  nav {
+    margin-left: auto;
+  }
+  .lang {
+    margin-left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+  }
+  .lang a,
+  .lang > span[aria-current] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 44px;
+  }
+  .lang a {
+    color: var(--muted);
+  }
+  .lang a:hover {
+    color: var(--text);
+  }
+  .lang > span[aria-current] {
+    color: var(--text);
+  }
+  .lang .sep {
+    color: var(--faint);
+  }
+  @media (max-width: 640px) {
+    .site-header {
+      padding-block: 16px 20px;
+      row-gap: 4px;
+    }
+    .brand {
+      flex: 1;
+    }
+    .lang {
+      margin-left: 0;
+    }
+    nav {
+      margin-left: 0;
+      order: 3;
+      width: 100%;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  }
+  @media (max-width: 359px) {
+    nav {
+      font-size: 0.8125rem;
+      gap: 8px;
+    }
   }
   nav a[aria-current='page'] {
     text-decoration: underline;

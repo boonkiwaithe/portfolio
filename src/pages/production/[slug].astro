@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import WorkDetail from '../../components/WorkDetail.astro';
+import { ui } from '../../i18n';
 
 export async function getStaticPaths() {
   const credits = (await getCollection('work', (e) => e.data.tier === 'credit' && !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
@@ -12,6 +13,7 @@ const { entry, next } = Astro.props;
   entry={entry}
   next={next}
   base="/production/"
-  backLabel="All production"
-  roleNote="My role: production assistant on set. Not edited by me."
+  backLabel={ui.en.allProduction}
+  roleNote={ui.en.production.roleNote}
+  lang="en"
 />

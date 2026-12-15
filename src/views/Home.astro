@@ -1,0 +1,223 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import WorkIndex from '../components/WorkIndex.astro';
+import { site } from '../site.config';
+import { embedUrl } from '../lib/video';
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import { ui, path, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = ui[lang];
+const copy = lang === 'es' ? site.es : site;
+
+const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const work = all.filter((e) => e.data.tier !== 'credit');
+const keys = ['campaign', 'tech', 'education', 'events', 'social'] as const;
+const groups = keys
+  .map((key) => ({ label: t.categories[key], id: key, entries: work.filter((e) => e.data.category === key), size: 'lg' as const, base: path(lang, '/work/') }))
+  .filter((g) => g.entries.length > 0);
+const reelReady = Boolean(site.showreel.id);
+---
+<Base lang={lang}>
+  <section class="wrap hero">
+    <h1>{copy.headline}</h1>
+    <p class="intro">{copy.intro}</p>
+  </section>
+
+  {reelReady && (
+  <section class="reel" aria-label="Showreel">
+    <div class="screen">
+      {site.heroLoop ? (
+        <video src={site.heroLoop} autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+      ) : (
+        <div class="slate" aria-hidden="true">
+          <span>Reel loop</span>
+        </div>
+      )}
+      <div class="overlay">
+        <span class="tag">Showreel {new Date().getFullYear()}</span>
+        {reelReady ? (
+          <button type="button" class="play" data-play={embedUrl(site.showreel)} data-title="Showreel">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor" /></svg>
+            Play reel
+          </button>
+        ) : (
+          <span class="play soon">Reel coming soon</span>
+        )}
+      </div>
+    </div>
+  </section>
+  )}
+
+  <WorkIndex groups={groups} lang={lang} ariaLabel={t.nav.work} />
+
+  <section id="about" class="section">
+    <div class="wrap about">
+      <Image class="portrait" src={portrait} alt="Carlos Waithe" widths={[400, 640, 960]} sizes="(max-width: 760px) 100vw, 320px" />
+      <div>
+        <h2>{t.about}</h2>
+        {copy.about.map((p) => <p>{p}</p>)}
+        <a class="button" href={`mailto:${site.email}`}>{t.writeToMe}</a>
+        {site.cv && <a class="button" href={site.cv}>{t.cv}</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(32px, 6vw, 72px) 40px;
+  }
+  h1 {
+    margin-top: 0;
+    font-weight: 700;
+    font-size: clamp(2.75rem, 8vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+  .intro {
+    margin: 28px 0 0;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 600px;
+  }
+
+  /* full-bleed reel with letterbox margins */
+  .reel {
+    padding: 24px 0 clamp(56px, 8vw, 96px);
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 21 / 9;
+    max-height: 80vh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  @media (max-width: 760px) {
+    .screen {
+      aspect-ratio: 4 / 5;
+    }
+  }
+  .screen video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .slate {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px),
+      #161616;
+  }
+  .slate span {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.8125rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding: clamp(16px, 3vw, 32px) var(--pad);
+    background: linear-gradient(0deg, rgb(0 0 0 / 0.6), transparent);
+  }
+  .tag {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+  .play {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid var(--text);
+    background: rgb(13 13 13 / 0.4);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .play:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d0d0d;
+  }
+  .play.soon {
+    cursor: default;
+    border-color: var(--faint);
+    color: var(--muted);
+  }
+
+  .lede {
+    margin: -16px 0 24px;
+    font-size: 1.0625rem;
+    color: var(--muted);
+  }
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 64px;
+    align-items: flex-start;
+  }
+  .about > div:last-child {
+    flex: 1 1 480px;
+    min-width: 0;
+  }
+  .about h2 {
+    margin-bottom: 20px;
+  }
+  .about p {
+    max-width: 64ch;
+    margin: 0 0 16px;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--soft);
+  }
+  .about :global(.portrait) {
+    flex: 0 1 320px;
+    min-width: 0;
+    width: 320px;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    background: var(--surface);
+  }
+  @media (max-width: 760px) {
+    .about :global(.portrait) {
+      width: 100%;
+      flex-basis: 100%;
+    }
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 22px;
+    border: 1px solid var(--text);
+  }
+</style>

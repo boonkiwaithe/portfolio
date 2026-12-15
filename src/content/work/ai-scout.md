@@ -20,5 +20,11 @@ videos:
   - { label: "Spot \u2014 Border security", provider: stream, id: "db934e69ef10480f4f0728a65b87aabb", aspect: "16:9", thumb: 12.2 }
   - { label: "Spot \u2014 Tactical & defence", provider: stream, id: "dd260bec3e9984e7772aebbabc4a5960", aspect: "16:9", thumb: 12.2 }
 summary: An all-AI product teaser, an explainer and nine 15-second spots, one for each market the product serves.
+es:
+  title: "AI Scout — lanzamiento de producto"
+  clientAbout: "Empresa de Halifax que desarrolla FACES2 AI Scout, un sistema de analítica de video con IA que funciona en el propio dispositivo, sin nube, para defensa, seguridad pública, infraestructura crítica y búsqueda y rescate."
+  labels: ["Teaser", "Video explicativo", "Spot — Búsqueda y rescate", "Spot — Infraestructura crítica", "Spot — Represas", "Spot — Minería", "Spot — Energía", "Spot — Centros de datos", "Spot — Policía y seguridad pública", "Spot — Seguridad fronteriza", "Spot — Táctica y defensa"]
+  summary: "Un teaser de producto hecho íntegramente con IA, un video explicativo y nueve spots de 15 segundos, uno para cada mercado al que apunta el producto."
+  body: "Llevé AI Scout desde el concepto hasta el corte final. El teaser está hecho íntegramente con IA y muestra el producto en acción en todos sus mercados en una sola pieza. El video explicativo, construido a partir de un storyboard y doce imágenes generadas con IA, gira en torno a la frase clave \"Runs on-device. No cloud. No connection required.\" Los nueve spots comparten la misma estética y cada uno le habla a un mercado distinto, desde búsqueda y rescate hasta defensa."
 ---
 I took AI Scout from concept to final cut. The teaser is made entirely with AI and shows the product in the field across its markets in a single film. The explainer, built from a storyboard and twelve AI-generated images, carries the key line "Runs on-device. No cloud. No connection required." The nine spots share one look and each speaks to a different market, from search and rescue to defence.

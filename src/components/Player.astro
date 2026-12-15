@@ -3,9 +3,12 @@
  * One shared lightbox player for the whole site.
  * Any element with data-play="<embed url>" (and optional data-aspect="16 / 9", data-title) opens it.
  */
+import { ui, type Lang } from '../i18n';
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
 ---
-<dialog id="player" aria-label="Video player">
-  <form method="dialog"><button class="close" aria-label="Close player">×</button></form>
+<dialog id="player" aria-label={lang === 'es' ? 'Reproductor de video' : 'Video player'}>
+  <form method="dialog"><button class="close" aria-label={ui[lang].closePlayer}>×</button></form>
   <div class="frame"></div>
 </dialog>
 

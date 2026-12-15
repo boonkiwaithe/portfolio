@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import WorkDetail from '../../../components/WorkDetail.astro';
+import { sortWork, ui } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const work = sortWork(await getCollection('work', (e) => e.data.tier !== 'credit' && !e.data.draft));
+  return work.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: work[(i + 1) % work.length] } }));
+}
+const { entry, next } = Astro.props;
+---
+<WorkDetail entry={entry} next={next} base="/es/work/" backLabel={ui.es.allWork} lang="es" />

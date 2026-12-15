@@ -13,4 +13,7 @@ videos:
   - { label: "Scale, rotate and align \u2014 vertical cut", provider: stream, id: "6573689c80fd29688d02e699e54f9c32", aspect: "9:16", thumb: 14.5 }
   - { label: "Removing distractions \u2014 vertical cut", provider: stream, id: "797388f446ac0095eeed50f4831d3996", aspect: "9:16", thumb: 1.4 }
 summary: Long-form YouTube lessons, with vertical cut-downs for social.
+es:
+  labels: ["Escalar, rotar y alinear", "Eliminar distracciones", "Adobe Camera Raw", "Escalar, rotar y alinear — corte vertical", "Eliminar distracciones — corte vertical"]
+  summary: "Lecciones largas para YouTube, con cortes verticales para redes sociales."
 ---

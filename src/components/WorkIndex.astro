@@ -6,6 +6,7 @@
  * No images: everything here is type, so it stays sharp at any resolution.
  */
 import type { CollectionEntry } from 'astro:content';
+import { ui, localize, type Lang } from '../i18n';
 
 export type Group = {
   label: string;
@@ -20,8 +21,10 @@ export type Group = {
 interface Props {
   groups: Group[];
   ariaLabel?: string;
+  lang?: Lang;
 }
-const { groups, ariaLabel = 'Work' } = Astro.props;
+const { groups, ariaLabel = 'Work', lang = 'en' } = Astro.props;
+const t = ui[lang];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -33,17 +36,14 @@ const rows: Row[] = groups.flatMap((g) =>
     n: pad(++count),
     href: `${g.base}${entry.id}/`,
     size: g.size,
-    sub: g.sub ? g.sub(entry) : entry.data.roles.join(' · '),
+    sub: g.sub ? g.sub(entry) : localize(entry, lang).roles.join(' · '),
     group: g,
     heading: i === 0,
   })),
 );
 const total = pad(count);
 const meta = (e: CollectionEntry<'work'>) => [e.data.client, e.data.year].filter(Boolean).join(' · ');
-const films = (e: CollectionEntry<'work'>) => {
-  const k = e.data.videos.length;
-  return k === 1 ? '1 film' : `${k} films`;
-};
+const films = (e: CollectionEntry<'work'>) => t.films(e.data.videos.length);
 const first = rows[0];
 ---
 <section id="work" class="index" aria-label={ariaLabel}>
@@ -67,7 +67,7 @@ const first = rows[0];
           >
             <a href={href} class="hit">
               <span class="n">{n}</span>
-              <span class="title">{entry.data.title}</span>
+              <span class="title">{localize(entry, lang).title}</span>
               <span class="meta">{meta(entry)}</span>
               <span class="roles">{sub}</span>
               <span class="go" aria-hidden="true">→</span>

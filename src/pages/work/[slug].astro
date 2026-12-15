@@ -1,14 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import WorkDetail from '../../components/WorkDetail.astro';
+import { sortWork, ui } from '../../i18n';
 
 export async function getStaticPaths() {
-  const cats = ['campaign', 'tech', 'education', 'events', 'social'];
-  const work = (await getCollection('work', (e) => e.data.tier !== 'credit' && !e.data.draft)).sort(
-    (a, b) => cats.indexOf(a.data.category ?? '') - cats.indexOf(b.data.category ?? '') || a.data.order - b.data.order,
-  );
+  const work = sortWork(await getCollection('work', (e) => e.data.tier !== 'credit' && !e.data.draft));
   return work.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: work[(i + 1) % work.length] } }));
 }
 const { entry, next } = Astro.props;
 ---
-<WorkDetail entry={entry} next={next} base="/work/" backLabel="All work" />
+<WorkDetail entry={entry} next={next} base="/work/" backLabel={ui.en.allWork} lang="en" />

@@ -4,6 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import VideoFacade from './VideoFacade.astro';
+import { ui, localize, path, type Lang } from '../i18n';
 
 interface Props {
   entry: CollectionEntry<'work'>;
@@ -12,26 +13,30 @@ interface Props {
   backLabel: string;
   /** Optional statement of the role, shown prominently (used for production credits). */
   roleNote?: string;
+  lang?: Lang;
 }
-const { entry, next, base, backLabel, roleNote } = Astro.props;
+const { entry, next, base, backLabel, roleNote, lang = 'en' } = Astro.props;
+const t = ui[lang];
 const d = entry.data;
+const L = localize(entry, lang);
 const { Content } = await render(entry);
-const vertical = d.videos.filter((v) => v.aspect === '9:16' || v.aspect === '4:5');
-const wide = d.videos.filter((v) => !vertical.includes(v));
+const back = base === path(lang, '/work/') ? path(lang, '/#work') : base;
+const vertical = L.videos.filter((v) => v.aspect === '9:16' || v.aspect === '4:5');
+const wide = L.videos.filter((v) => !vertical.includes(v));
 const gridWide = wide.length > 2;
 ---
-<Base title={`${d.title} — Carlos Waithe`} description={d.summary ?? `${d.title} for ${d.client}.`} ogImage={d.poster?.src}>
+<Base lang={lang} title={`${L.title} — Carlos Waithe`} description={L.summary ?? `${L.title} — ${d.client}.`} ogImage={d.poster?.src}>
   <article class="wrap">
-    <a class="back" href={base === '/work/' ? '/#work' : base}>← {backLabel}</a>
-    <p class="eyebrow">{[d.agency ?? d.client, d.year].filter(Boolean).join(' · ')}</p>
-    <h1>{d.title}</h1>
-    {d.clientAbout && <p class="about-client">{d.clientAbout}</p>}
-    {roleNote ? <p class="role-note">{roleNote}</p> : <p class="roles">{d.roles.join(' · ')}</p>}
+    <a class="back" href={back}>← {backLabel}</a>
+    <p class="eyebrow">{[L.agency ?? d.client, d.year].filter(Boolean).join(' · ')}</p>
+    <h1>{L.title}</h1>
+    {L.clientAbout && <p class="about-client">{L.clientAbout}</p>}
+    {roleNote ? <p class="role-note">{roleNote}</p> : <p class="roles">{L.roles.join(' · ')}</p>}
 
     <div class:list={['wides', { grid: gridWide }]}>
     {wide.map((v, i) => (
       <figure>
-        <VideoFacade video={v} title={v.label ? `${d.title} — ${v.label}` : d.title} poster={i === 0 ? d.poster : undefined} eager={i === 0} preview={i === 0 ? 'auto' : 'hover'} sizes={gridWide ? '(min-width: 1280px) 600px, 100vw' : '(min-width: 1280px) 1216px, 100vw'} />
+        <VideoFacade video={v} title={v.label ? `${L.title} — ${v.label}` : L.title} lang={lang} poster={i === 0 ? d.poster : undefined} eager={i === 0} preview={i === 0 ? 'auto' : 'hover'} sizes={gridWide ? '(min-width: 1280px) 600px, 100vw' : '(min-width: 1280px) 1216px, 100vw'} />
         {v.label && <figcaption>{v.label}</figcaption>}
       </figure>
     ))}
@@ -40,19 +45,19 @@ const gridWide = wide.length > 2;
       <div class="verticals">
         {vertical.map((v, i) => (
           <figure>
-            <VideoFacade video={v} title={v.label ? `${d.title} — ${v.label}` : d.title} preview={wide.length === 0 && i === 0 ? 'auto' : 'hover'} eager={wide.length === 0 && i === 0} sizes="(min-width: 1280px) 300px, 50vw" />
+            <VideoFacade video={v} title={v.label ? `${L.title} — ${v.label}` : L.title} lang={lang} preview={wide.length === 0 && i === 0 ? 'auto' : 'hover'} eager={wide.length === 0 && i === 0} sizes="(min-width: 1280px) 300px, 50vw" />
             {v.label && <figcaption>{v.label}</figcaption>}
           </figure>
         ))}
       </div>
     )}
 
-    {d.summary && <p class="summary">{d.summary}</p>}
-    <div class="body"><Content /></div>
+    {L.summary && <p class="summary">{L.summary}</p>}
+    <div class="body">{L.body ? L.body.map((p) => <p>{p}</p>) : <Content />}</div>
 
-    <nav class="next" aria-label="Next project">
-      <span>Next</span>
-      <a href={`${base}${next.id}/`}>{next.data.title} →</a>
+    <nav class="next" aria-label={t.nextLabel}>
+      <span>{t.next}</span>
+      <a href={`${base}${next.id}/`}>{localize(next, lang).title} →</a>
     </nav>
   </article>
 </Base>

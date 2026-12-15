@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import WorkIndex from '../components/WorkIndex.astro';
+import { ui, path, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'en' } = Astro.props;
+const t = ui[lang].production;
+
+const credits = (await getCollection('work', (e) => e.data.tier === 'credit' && !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+<Base lang={lang} title={t.title} description={t.description}>
+  <section class="wrap intro">
+    <p class="eyebrow">{t.eyebrow}</p>
+    <h1>{t.heading}</h1>
+    <p class="lede">{t.lede[0]}<a href={path(lang, '/#work')}>{t.lede[1]}</a>{t.lede[2]}</p>
+  </section>
+  <WorkIndex
+    lang={lang}
+    ariaLabel={t.aria}
+    groups={[{ label: t.group, entries: credits, size: 'lg', base: path(lang, '/production/') }]}
+  />
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(32px, 6vw, 72px) 48px;
+  }
+  h1 {
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: clamp(2.75rem, 8vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    margin: 28px 0 0;
+    max-width: 600px;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .lede a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>
