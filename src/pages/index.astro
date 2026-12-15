@@ -21,7 +21,6 @@ const reelReady = Boolean(site.showreel.id);
 ---
 <Base>
   <section class="wrap hero">
-    <p class="eyebrow">{site.role} · {site.location}</p>
     <h1>{site.headline}</h1>
     <p class="intro">{site.intro}</p>
   </section>
@@ -70,12 +69,12 @@ const reelReady = Boolean(site.showreel.id);
     padding-block: clamp(32px, 6vw, 72px) 40px;
   }
   h1 {
-    margin-top: 16px;
+    margin-top: 0;
     font-weight: 700;
     font-size: clamp(2.75rem, 8vw, 7.5rem);
     line-height: 0.95;
     letter-spacing: -0.02em;
-    max-width: 16ch;
+    max-width: 18ch;
     text-wrap: balance;
   }
   .intro {
@@ -188,6 +187,7 @@ const reelReady = Boolean(site.showreel.id);
     margin-bottom: 20px;
   }
   .about p {
+    max-width: 64ch;
     margin: 0 0 16px;
     font-size: 1.125rem;
     line-height: 1.6;

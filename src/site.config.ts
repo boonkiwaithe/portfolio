@@ -4,17 +4,19 @@
  */
 export const site = {
   name: 'Carlos Waithe',
-  role: 'Creative Video Producer',
+  role: 'Video Producer & Editor',
   location: 'Buenos Aires',
-  title: 'Carlos Waithe — Creative Video Producer',
+  title: 'Carlos Waithe — Video Producer & Editor',
   description:
-    'Creative video producer in Buenos Aires. Concept, storyboard, edit and motion for brands and tech companies.',
-  headline: 'From the first idea to the final cut.',
+    'Video producer and editor based in Buenos Aires. Concept, storyboard, edit and motion for brands and teams.',
+  headline: 'Video producer and editor based in Buenos Aires.',
   intro:
-    'I like to get involved early — figuring out what a video actually needs before anything gets built. Concept, storyboard, edit and motion for brands and tech companies.',
+    'I help brands and teams figure out what a video needs to say, and then I make it: concept, storyboard, edit and motion.',
   about: [
-    "I'm Carlos, a creative video producer based in Buenos Aires, working in Spanish and English. I studied Image and Sound Design at the University of Buenos Aires.",
-    '[2–3 lines: how you work — concept and storyboard before the edit, time on set, AI tools where they help.]',
+    "I'm Carlos, a video producer and editor from Caracas, living in Buenos Aires.",
+    "I got into this through photography. I spent years taking pictures before I picked up a video camera, and later moved to Buenos Aires to study Image and Sound Design at UBA. These days most of my work happens in post, but I still think like someone who's been on set. When we're planning a shoot, I'm already thinking about what the edit is going to need.",
+    "The part I enjoy most is figuring out how to make an idea work on screen. How do we explain this product? What's the clearest way to show it? I like bringing options to the table, and when something isn't working, I try to come with a fix, not just the problem.",
+    "I've worked with brands, agencies, YouTube channels and startups, in English and Spanish. Outside of work, it's mostly films and music.",
   ],
   email: 'carlosewaithe@gmail.com',
   links: [
