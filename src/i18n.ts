@@ -27,7 +27,7 @@ export const ui = {
     soon: 'Video coming soon',
     films: (n: number) => (n === 1 ? '1 film' : `${n} films`),
     categories: {
-      campaign: 'Brand campaigns',
+      campaign: 'Campaign recaps',
       tech: 'Tech & product',
       education: 'Education',
       events: 'Events',
@@ -61,7 +61,7 @@ export const ui = {
     soon: 'Video próximamente',
     films: (n: number) => (n === 1 ? '1 video' : `${n} videos`),
     categories: {
-      campaign: 'Campañas de marca',
+      campaign: 'Recaps de campaña',
       tech: 'Tecnología y producto',
       education: 'Educación',
       events: 'Eventos',

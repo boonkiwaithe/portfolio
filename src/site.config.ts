@@ -11,7 +11,7 @@ export const site = {
     'Video producer and editor based in Buenos Aires. Concept, storyboard, edit and motion for brands and teams.',
   headline: 'Video producer and editor based in Buenos Aires.',
   intro:
-    'I help brands and teams figure out what a video needs to say, and then I make it: concept, storyboard, edit and motion.',
+    'I help brands and teams figure out what a video needs to say, and how to say it, from the first idea to the final cut.',
   about: [
     "I'm Carlos, a video producer and editor from Caracas, living in Buenos Aires.",
     "I got into this through photography. I spent years taking pictures before I picked up a video camera, and later moved to Buenos Aires to study Image and Sound Design at UBA. These days most of my work happens in post, but I still think like someone who's been on set. When we're planning a shoot, I'm already thinking about what the edit is going to need.",
@@ -40,7 +40,7 @@ export const site = {
       'Productor y editor de video en Buenos Aires. Concepto, storyboard, edición y motion para marcas y equipos.',
     headline: 'Productor y editor de video en Buenos Aires.',
     intro:
-      'Ayudo a marcas y equipos a definir qué tiene que decir un video, y después lo hago: concepto, storyboard, edición y motion.',
+      'Ayudo a marcas y equipos a definir qué tiene que decir un video y cómo decirlo, desde la primera idea hasta el corte final.',
     about: [
       'Soy Carlos, productor y editor de video. Soy de Caracas y vivo en Buenos Aires.',
       'Llegué a esto por la fotografía. Pasé años tomando fotos antes de empezar a filmar, y después me mudé a Buenos Aires para estudiar Diseño de Imagen y Sonido en la UBA. Hoy la mayor parte de mi trabajo pasa en la posproducción, pero sigo pensando como alguien que estuvo en el set. Cuando planeamos un rodaje, ya estoy pensando en lo que va a necesitar la edición.',
