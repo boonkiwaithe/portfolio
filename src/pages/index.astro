@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import WorkIndex from '../components/WorkIndex.astro';
 import { site } from '../site.config';
 import { embedUrl } from '../lib/video';
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
 
 const all = (await getCollection('work', (e) => !e.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const work = all.filter((e) => e.data.tier !== 'credit');
@@ -54,10 +56,11 @@ const reelReady = Boolean(site.showreel.id);
 
   <section id="about" class="section">
     <div class="wrap about">
-      <div class="portrait" aria-hidden="true">Portrait</div>
+      <Image class="portrait" src={portrait} alt="Carlos Waithe" widths={[400, 640, 960]} sizes="(max-width: 760px) 100vw, 320px" />
       <div>
         <h2>About</h2>
         {site.about.map((p) => <p>{p}</p>)}
+        <a class="button" href={`mailto:${site.email}`}>Write to me</a>
         {site.cv && <a class="button" href={site.cv}>Download CV (PDF)</a>}
       </div>
     </div>
@@ -193,13 +196,21 @@ const reelReady = Boolean(site.showreel.id);
     line-height: 1.6;
     color: var(--soft);
   }
-  .portrait {
+  .about :global(.portrait) {
     flex: 0 1 320px;
+    min-width: 0;
+    width: 320px;
+    height: auto;
     aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
     background: var(--surface);
-    display: grid;
-    place-items: center;
-    color: var(--faint);
+  }
+  @media (max-width: 760px) {
+    .about :global(.portrait) {
+      width: 100%;
+      flex-basis: 100%;
+    }
   }
   .button {
     display: inline-flex;
