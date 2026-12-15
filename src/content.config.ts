@@ -13,6 +13,8 @@ const video = z.object({
   provider: z.enum(['vimeo', 'youtube', 'stream']),
   id: z.string().default(''),
   aspect: z.enum(['16:9', '9:16', '1:1', '4:5']).default('16:9'),
+  /** Second of the video to use as its thumbnail (Stream only). */
+  thumb: z.number().optional(),
 });
 
 const work = defineCollection({

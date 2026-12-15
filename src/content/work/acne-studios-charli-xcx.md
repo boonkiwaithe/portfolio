@@ -8,7 +8,7 @@ tier: selected
 category: campaign
 order: 1
 videos:
-  - { label: "16:9", provider: stream, id: "0d42a1e78f822d10b26ec6402eb0df14", aspect: "16:9" }
-  - { label: "9:16", provider: stream, id: "ba216229590aeba9beb973a4b0f27f44", aspect: "9:16" }
+  - { label: "16:9", provider: stream, id: "0d42a1e78f822d10b26ec6402eb0df14", aspect: "16:9", thumb: 14.5 }
+  - { label: "9:16", provider: stream, id: "ba216229590aeba9beb973a4b0f27f44", aspect: "9:16", thumb: 14.5 }
 summary: Campaign recap in 16:9 and 9:16.
 ---

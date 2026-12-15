@@ -8,7 +8,7 @@ tier: selected
 category: tech
 order: 2
 videos:
-  - { provider: stream, id: "216326c52b8fc111a77f35a0a2962a75", aspect: "16:9" }
+  - { provider: stream, id: "216326c52b8fc111a77f35a0a2962a75", aspect: "16:9", thumb: 49.5 }
 summary: The founder's brand film, an interview directed entirely remotely.
 ---
 I wrote the interview questions and directed the shoot in Canada remotely: the lighting setup, framing and a B-camera, all over a call. Then I edited the interview into a single, fluid story. Approved for the company's website and LinkedIn.
