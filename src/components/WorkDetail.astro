@@ -31,16 +31,16 @@ const gridWide = wide.length > 2;
     <div class:list={['wides', { grid: gridWide }]}>
     {wide.map((v, i) => (
       <figure>
-        <VideoFacade video={v} title={v.label ? `${d.title} — ${v.label}` : d.title} poster={i === 0 ? d.poster : undefined} eager={i === 0} sizes={gridWide ? '(min-width: 1280px) 600px, 100vw' : '(min-width: 1280px) 1216px, 100vw'} />
+        <VideoFacade video={v} title={v.label ? `${d.title} — ${v.label}` : d.title} poster={i === 0 ? d.poster : undefined} eager={i === 0} preview={i === 0 ? 'auto' : 'hover'} sizes={gridWide ? '(min-width: 1280px) 600px, 100vw' : '(min-width: 1280px) 1216px, 100vw'} />
         {v.label && <figcaption>{v.label}</figcaption>}
       </figure>
     ))}
     </div>
     {vertical.length > 0 && (
       <div class="verticals">
-        {vertical.map((v) => (
+        {vertical.map((v, i) => (
           <figure>
-            <VideoFacade video={v} title={v.label ? `${d.title} — ${v.label}` : d.title} sizes="(min-width: 1280px) 300px, 50vw" />
+            <VideoFacade video={v} title={v.label ? `${d.title} — ${v.label}` : d.title} preview={wide.length === 0 && i === 0 ? 'auto' : 'hover'} eager={wide.length === 0 && i === 0} sizes="(min-width: 1280px) 300px, 50vw" />
             {v.label && <figcaption>{v.label}</figcaption>}
           </figure>
         ))}

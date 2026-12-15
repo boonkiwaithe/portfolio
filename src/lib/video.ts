@@ -22,6 +22,13 @@ export function embedUrl(v: Video): string {
   }
 }
 
+/** Muted, looping, control-less preview (Stream only), starting at the thumbnail frame. */
+export function previewUrl(v: Video): string | null {
+  if (v.provider !== 'stream' || !v.id || !site.streamCustomerCode) return null;
+  const start = v.thumb !== undefined ? `&startTime=${v.thumb}s` : '';
+  return `https://customer-${site.streamCustomerCode}.cloudflarestream.com/${v.id}/iframe?autoplay=true&muted=true&loop=true&controls=false&preload=auto${start}&poster=${encodeURIComponent(streamThumb(v))}`;
+}
+
 /** Host thumbnail used when no poster still is supplied. Vimeo has no stable public URL, so it falls back to a placeholder. */
 export function hostThumbnail(v: Video): string | null {
   if (!v.id) return null;

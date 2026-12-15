@@ -1,11 +1,12 @@
 ---
 /**
- * Poster + play button. The real player (iframe) is only created on click,
- * so a page with many videos stays fast.
+ * Poster + play button. The real player (iframe, with sound) is only created on click.
+ * Muted previews: the page's main video (autoplay) loops while it is on screen;
+ * the rest play a muted preview while hovered, on devices with a mouse.
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { embedUrl, hostThumbnail, aspectCss, type Video } from '../lib/video';
+import { embedUrl, hostThumbnail, previewUrl, aspectCss, type Video } from '../lib/video';
 
 interface Props {
   video: Video;
@@ -13,12 +14,15 @@ interface Props {
   poster?: ImageMetadata;
   sizes?: string;
   eager?: boolean;
+  /** 'auto': loops muted while on screen. 'hover': muted preview on hover. */
+  preview?: 'auto' | 'hover';
 }
-const { video, title, poster, sizes = '(min-width: 1280px) 600px, 100vw', eager = false } = Astro.props;
+const { video, title, poster, sizes = '(min-width: 1280px) 600px, 100vw', eager = false, preview = 'hover' } = Astro.props;
 const ready = Boolean(video.id);
 const thumb = !poster ? hostThumbnail(video) : null;
+const prev = ready ? previewUrl(video) : null;
 ---
-<div class="facade" style={`aspect-ratio: ${aspectCss(video.aspect)}`} data-embed={ready ? embedUrl(video) : undefined}>
+<div class="facade" style={`aspect-ratio: ${aspectCss(video.aspect)}`} data-embed={ready ? embedUrl(video) : undefined} data-preview={prev ?? undefined} data-mode={prev ? preview : undefined}>
   {poster && <Image src={poster} alt="" widths={[480, 960, 1440]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />}
   {thumb && <img src={thumb} alt="" loading={eager ? 'eager' : 'lazy'} />}
   {ready ? (
@@ -31,6 +35,46 @@ const thumb = !poster ? hostThumbnail(video) : null;
 </div>
 
 <script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const startPreview = (box: HTMLElement) => {
+    if (box.classList.contains('playing') || box.querySelector('iframe.preview')) return;
+    const f = document.createElement('iframe');
+    f.className = 'preview';
+    f.src = box.dataset.preview!;
+    f.title = '';
+    f.tabIndex = -1;
+    f.setAttribute('aria-hidden', 'true');
+    f.allow = 'autoplay; encrypted-media';
+    f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 400));
+    box.insertBefore(f, box.querySelector('.play'));
+  };
+  const stopPreview = (box: HTMLElement) => box.querySelector('iframe.preview')?.remove();
+
+  if (!reduce) {
+    // Main video: loop muted while at least half of it is on screen.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          const box = en.target as HTMLElement;
+          en.isIntersecting ? startPreview(box) : stopPreview(box);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    document.querySelectorAll<HTMLElement>('.facade[data-mode="auto"]').forEach((b) => io.observe(b));
+
+    // Others: preview on hover, after a short pause so skimming the grid doesn't load everything.
+    if (canHover) {
+      document.querySelectorAll<HTMLElement>('.facade[data-mode="hover"]').forEach((box) => {
+        let t = 0;
+        box.addEventListener('pointerenter', () => { t = window.setTimeout(() => startPreview(box), 180); });
+        box.addEventListener('pointerleave', () => { clearTimeout(t); stopPreview(box); });
+      });
+    }
+  }
+
   document.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest('.facade .play');
     if (!btn) return;
@@ -55,6 +99,14 @@ const thumb = !poster ? hostThumbnail(video) : null;
     overflow: hidden;
     display: grid;
     place-items: center;
+  }
+  .facade :global(iframe.preview) {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .facade :global(iframe.preview.on) {
+    opacity: 1;
   }
   .facade :global(img),
   .facade :global(iframe) {
